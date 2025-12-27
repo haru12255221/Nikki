@@ -4,8 +4,8 @@
     "description": "A simple and cute diary app with voice recording, images, and tags",
     "start_url": "/",
     "display": "standalone",
-    "background_color": "#FFF9F5",
-    "theme_color": "#FFB7B2",
+    "background_color": "#F5F8F7",
+    "theme_color": "#81C784",
     "orientation": "portrait",
     "icons": [
         {

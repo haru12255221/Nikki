@@ -1,6 +1,7 @@
 import React from 'react';
-import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameMonth, isSameDay, startOfWeek, endOfWeek } from 'date-fns';
+import { format, startOfMonth, eachDayOfInterval, isSameMonth, isSameDay, startOfWeek, addDays } from 'date-fns';
 import type { DiaryEntry } from '../db';
+import { MoodIcon } from './MoodIcon';
 
 interface CalendarProps {
     currentMonth: Date;
@@ -11,11 +12,12 @@ interface CalendarProps {
 
 export const Calendar: React.FC<CalendarProps> = ({ currentMonth, entries, onDateSelect, selectedDate }) => {
     const monthStart = startOfMonth(currentMonth);
-    const monthEnd = endOfMonth(currentMonth);
     const calendarStart = startOfWeek(monthStart);
-    const calendarEnd = endOfWeek(monthEnd);
 
-    const days = eachDayOfInterval({ start: calendarStart, end: calendarEnd });
+    const days = eachDayOfInterval({
+        start: calendarStart,
+        end: addDays(calendarStart, 41)
+    });
 
     // Group entries by date
     const entriesByDate = entries.reduce((acc, entry) => {
@@ -86,20 +88,19 @@ export const Calendar: React.FC<CalendarProps> = ({ currentMonth, entries, onDat
                                 fontSize: '0.9rem',
                                 fontWeight: entry ? 'bold' : 'normal',
                                 position: 'relative',
-                                transition: 'all 0.2s',
+                                transition: 'none',
                                 opacity: isCurrentMonth ? 1 : 0.3,
                             }}
                         >
-                            {format(day, 'd')}
+                            {!entry && format(day, 'd')}
                             {entry && entry.mood && (
                                 <div style={{
                                     position: 'absolute',
-                                    bottom: '2px',
+                                    top: '50%',
                                     left: '50%',
-                                    transform: 'translateX(-50%)',
-                                    fontSize: '10px'
+                                    transform: 'translate(-50%, -50%)',
                                 }}>
-                                    {entry.mood}
+                                    <MoodIcon mood={entry.mood} size={28} />
                                 </div>
                             )}
                         </button>

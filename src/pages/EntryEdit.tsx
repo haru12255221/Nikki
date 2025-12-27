@@ -2,23 +2,27 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { db } from '../db';
 import { VoiceRecorder } from '../components/VoiceRecorder';
+import { VideoRecorder } from '../components/VideoRecorder';
 import { ImageUploader } from '../components/ImageUploader';
 import { TagInput } from '../components/TagInput';
+import { MoodIcon } from '../components/MoodIcon';
+import { CustomDatePicker } from '../components/CustomDatePicker';
 import { ArrowLeft, Save, Trash2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { v4 as uuidv4 } from 'uuid';
 
-export const Entry: React.FC = () => {
+export const EntryEdit: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const [searchParams] = useSearchParams();
     const navigate = useNavigate();
-    const isNew = id === 'new';
+    const isNew = !id || id === 'new';
 
     const [date, setDate] = useState(searchParams.get('date') || format(new Date(), 'yyyy-MM-dd'));
     const [content, setContent] = useState('');
     const [mood, setMood] = useState('😊');
     const [tags, setTags] = useState<string[]>([]);
     const [audioUrl, setAudioUrl] = useState<string | undefined>(undefined);
+    const [videoUrl, setVideoUrl] = useState<string | undefined>(undefined);
     const [imageUrls, setImageUrls] = useState<string[]>([]);
 
     useEffect(() => {
@@ -30,6 +34,7 @@ export const Entry: React.FC = () => {
                     setMood(entry.mood || '😊');
                     setTags(entry.tags);
                     setAudioUrl(entry.audioUrl);
+                    setVideoUrl(entry.videoUrl);
                     setImageUrls(entry.imageUrls);
                 }
             });
@@ -43,20 +48,23 @@ export const Entry: React.FC = () => {
             mood,
             tags,
             audioUrl,
+            videoUrl,
             imageUrls,
             updatedAt: Date.now(),
         };
 
         if (isNew) {
+            const newId = uuidv4();
             await db.entries.add({
-                id: uuidv4(),
+                id: newId,
                 ...entryData,
                 createdAt: Date.now(),
             } as any);
+            navigate(`/entry/${newId}`);
         } else {
             await db.entries.update(id!, entryData);
+            navigate(`/entry/${id}`);
         }
-        navigate('/');
     };
 
     const handleDelete = async () => {
@@ -79,7 +87,7 @@ export const Entry: React.FC = () => {
                     marginBottom: '20px',
                 }}
             >
-                <button className="btn-icon" onClick={() => navigate('/')}>
+                <button className="btn-icon" onClick={() => navigate(-1)}>
                     <ArrowLeft size={24} />
                 </button>
                 <h2 style={{ fontSize: '1.2rem', color: 'var(--color-text)' }}>
@@ -96,37 +104,43 @@ export const Entry: React.FC = () => {
 
             {/* Entry Form */}
             <div className="card" style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                {/* Date & Mood */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <input
-                        type="date"
-                        value={date}
-                        onChange={(e) => setDate(e.target.value)}
-                        style={{
-                            fontSize: '1rem',
-                            color: 'var(--color-text)',
-                            background: 'var(--color-border)',
-                            padding: '10px 14px',
-                            borderRadius: 'var(--radius-md)',
-                            fontWeight: '600',
-                        }}
-                    />
-                    <select
-                        value={mood}
-                        onChange={(e) => setMood(e.target.value)}
-                        style={{
-                            fontSize: '1.8rem',
-                            border: 'none',
-                            background: 'transparent',
-                            cursor: 'pointer',
-                        }}
-                    >
+                {/* Date */}
+                <div>
+                    <CustomDatePicker value={date} onChange={setDate} />
+                </div>
+
+                {/* Mood Selector */}
+                <div>
+                    <label style={{ fontSize: '0.85rem', color: 'var(--color-text-light)', marginBottom: '8px', display: 'block' }}>
+                        気分
+                    </label>
+                    <div style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(4, 1fr)',
+                        gap: '12px'
+                    }}>
                         {moods.map((m) => (
-                            <option key={m} value={m}>
-                                {m}
-                            </option>
+                            <button
+                                key={m}
+                                type="button"
+                                onClick={() => setMood(m)}
+                                style={{
+                                    padding: '12px',
+                                    borderRadius: 'var(--radius-md)',
+                                    background: mood === m ? 'var(--color-primary)' : 'var(--color-border)',
+                                    border: mood === m ? '2px solid var(--color-primary)' : '2px solid transparent',
+                                    cursor: 'pointer',
+                                    transition: 'all 0.2s',
+                                    display: 'flex',
+                                    justifyContent: 'center',
+                                    alignItems: 'center',
+                                    opacity: mood === m ? 1 : 0.6,
+                                }}
+                            >
+                                <MoodIcon mood={m} size={32} />
+                            </button>
                         ))}
-                    </select>
+                    </div>
                 </div>
 
                 {/* Voice Recorder */}
@@ -135,6 +149,14 @@ export const Entry: React.FC = () => {
                         🎙️ 音声メモ
                     </label>
                     <VoiceRecorder audioUrl={audioUrl} onRecordingChange={setAudioUrl} />
+                </div>
+
+                {/* Video Greeting */}
+                <div>
+                    <label style={{ fontSize: '0.85rem', color: 'var(--color-text-light)', marginBottom: '8px', display: 'block' }}>
+                        👋 今日の挨拶（動画）
+                    </label>
+                    <VideoRecorder videoUrl={videoUrl} onRecordingChange={setVideoUrl} />
                 </div>
 
                 {/* Images */}

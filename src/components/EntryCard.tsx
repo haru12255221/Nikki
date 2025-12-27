@@ -2,6 +2,7 @@ import React from 'react';
 import { format } from 'date-fns';
 import { Mic, Image as ImageIcon } from 'lucide-react';
 import type { DiaryEntry } from '../db';
+import { MoodIcon } from './MoodIcon';
 import { useNavigate } from 'react-router-dom';
 
 interface EntryCardProps {
@@ -13,7 +14,7 @@ export const EntryCard: React.FC<EntryCardProps> = ({ entry }) => {
 
     return (
         <div
-            className="card"
+            className="card card-interactive"
             onClick={() => navigate(`/entry/${entry.id}`)}
             style={{
                 cursor: 'pointer',
@@ -28,7 +29,7 @@ export const EntryCard: React.FC<EntryCardProps> = ({ entry }) => {
                 <span style={{ fontSize: '0.9rem', color: 'var(--color-text-light)', fontWeight: '600' }}>
                     {format(new Date(entry.date), 'yyyy年MM月dd日')}
                 </span>
-                {entry.mood && <span style={{ fontSize: '1.4rem' }}>{entry.mood}</span>}
+                {entry.mood && <MoodIcon mood={entry.mood} size={24} />}
             </div>
 
             {/* Content preview */}

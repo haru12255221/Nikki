@@ -2,15 +2,15 @@
 
 :root {
   /* Color Palette - Simple & Cute */
-  --color-bg: #FFF9F5;
-  --color-text: #4A4A4A;
-  --color-text-light: #888;
-  --color-primary: #FFB7B2;
-  --color-primary-hover: #FF9B95;
-  --color-secondary: #B5EAD7;
-  --color-accent: #E2F0CB;
+  --color-bg: #F5F8F7;
+  --color-text: #3A474D;
+  --color-text-light: #7C8B96;
+  --color-primary: #81C784;
+  --color-primary-hover: #66BB6A;
+  --color-secondary: #4DB6AC;
+  --color-accent: #FFD54F;
   --color-card: #FFFFFF;
-  --color-border: #F0F0F0;
+  --color-border: #E1E4E8;
 
   /* Radius */
   --radius-sm: 8px;
@@ -82,7 +82,7 @@ select {
   box-shadow: var(--shadow-md);
 }
 
-.card:active {
+.card-interactive:active {
   transform: scale(0.99);
 }
 
@@ -115,7 +115,12 @@ select {
 }
 
 .btn-icon {
-  padding: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 12px;
   border-radius: 50%;
   background: var(--color-card);
   box-shadow: var(--shadow-sm);

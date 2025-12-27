@@ -8,6 +8,7 @@ export interface DiaryEntry {
     mood?: string; // Emoji
     tags: string[]; // ['work', 'travel']
     audioUrl?: string; // Data URL or blob URL
+    videoUrl?: string; // Data URL for video
     imageUrls: string[]; // Array of data URLs or blob URLs
     createdAt: number;
     updatedAt: number;
