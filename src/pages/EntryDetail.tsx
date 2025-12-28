@@ -41,7 +41,7 @@ export const EntryDetail: React.FC = () => {
                     marginBottom: '20px',
                 }}
             >
-                <button className="btn-icon" onClick={() => navigate('/')}>
+                <button className="btn-icon" onClick={() => navigate(-1)}>
                     <ArrowLeft size={24} />
                 </button>
                 <h2 style={{ fontSize: '1.2rem', color: 'var(--color-text)' }}>

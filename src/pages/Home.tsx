@@ -8,12 +8,22 @@ import { useNavigate } from 'react-router-dom';
 import { format, addMonths, subMonths } from 'date-fns';
 
 export const Home: React.FC = () => {
-    const [viewMode, setViewMode] = useState<'calendar' | 'list'>('calendar');
+    // Initialize viewMode from localStorage, fallback to 'calendar'
+    const [viewMode, setViewMode] = useState<'calendar' | 'list'>(() => {
+        const saved = localStorage.getItem('nikki_view_mode');
+        return (saved === 'calendar' || saved === 'list') ? saved : 'calendar';
+    });
     const [currentMonth, setCurrentMonth] = useState(new Date());
     const [selectedDate, setSelectedDate] = useState<string | undefined>();
 
     const entries = useLiveQuery(() => db.entries.orderBy('date').reverse().toArray());
     const navigate = useNavigate();
+
+    // Handler to update view mode and save to localStorage
+    const handleViewModeChange = (mode: 'calendar' | 'list') => {
+        setViewMode(mode);
+        localStorage.setItem('nikki_view_mode', mode);
+    };
 
     const handleDateSelect = (date: string) => {
         setSelectedDate(date);
@@ -40,7 +50,7 @@ export const Home: React.FC = () => {
                 {/* View Toggle */}
                 <div style={{ display: 'flex', justifyContent: 'center', gap: '8px' }}>
                     <button
-                        onClick={() => setViewMode('calendar')}
+                        onClick={() => handleViewModeChange('calendar')}
                         className={viewMode === 'calendar' ? 'btn-primary' : 'btn-secondary'}
                         style={{
                             padding: '8px 16px',
@@ -55,7 +65,7 @@ export const Home: React.FC = () => {
                         Calendar
                     </button>
                     <button
-                        onClick={() => setViewMode('list')}
+                        onClick={() => handleViewModeChange('list')}
                         className={viewMode === 'list' ? 'btn-primary' : 'btn-secondary'}
                         style={{
                             padding: '8px 16px',
