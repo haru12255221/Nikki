@@ -1,5 +1,5 @@
 import React from 'react';
-import { format, startOfMonth, eachDayOfInterval, isSameMonth, isSameDay, startOfWeek, addDays } from 'date-fns';
+import { format, startOfMonth, eachDayOfInterval, isSameMonth, startOfWeek, addDays } from 'date-fns';
 import type { DiaryEntry } from '../db';
 import { MoodIcon } from './MoodIcon';
 
@@ -62,7 +62,6 @@ export const Calendar: React.FC<CalendarProps> = ({ currentMonth, entries, onDat
                     const entry = entriesByDate[dateStr];
                     const isCurrentMonth = isSameMonth(day, currentMonth);
                     const isSelected = selectedDate === dateStr;
-                    const isToday = isSameDay(day, new Date());
 
                     return (
                         <button
@@ -73,11 +72,9 @@ export const Calendar: React.FC<CalendarProps> = ({ currentMonth, entries, onDat
                                 borderRadius: 'var(--radius-sm)',
                                 background: isSelected
                                     ? 'var(--color-primary)'
-                                    : isToday
-                                        ? 'var(--color-accent)'
-                                        : entry
-                                            ? 'var(--color-border)'
-                                            : 'transparent',
+                                    : entry
+                                        ? 'var(--color-border)'
+                                        : 'transparent',
                                 color: isSelected
                                     ? 'white'
                                     : isCurrentMonth
